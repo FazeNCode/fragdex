@@ -20,6 +20,9 @@
   <meta name="twitter:title" content="A fragrance list on FragDex">
   <meta name="twitter:description" content="Wanted, for trade or for sale. Open it to see what is on the list.">
   <meta name="twitter:image" content="https://fragdex.wrenchsup.com/img/og-list.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
   <style>
     .kind { display: inline-block; padding: 3px 10px; border-radius: 6px; background: var(--navy); color: var(--paper);
@@ -31,8 +34,7 @@
     .items { list-style: none; padding: 0; margin: 20px 0; display: grid; gap: 10px; }
     .item { display: flex; gap: 12px; align-items: center; padding: 10px; border: 1px solid var(--rule); border-radius: 10px; background: var(--card); }
     .art { width: 56px; height: 74px; flex: none; display: flex; align-items: center; justify-content: center; }
-    .art img { max-width: 100%; max-height: 100%; mix-blend-mode: multiply; }
-    @media (prefers-color-scheme: dark) { .art img { mix-blend-mode: normal; border-radius: 4px; } }
+    .art img { max-width: 100%; max-height: 100%; border-radius: 4px; }
     .brand-line { color: var(--ink-soft); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; margin: 0; }
     .name { font-weight: 700; margin: 0; }
     .detail { color: var(--ink-soft); font-size: 14px; margin: 2px 0 0; }
@@ -69,7 +71,7 @@
   <p id="missing" hidden>This list is not available. The collector may have turned the link off, or the link may be wrong.</p>
 
   <footer>
-    <a href="../privacy/">Privacy Policy</a> · © 2026 WrenchsUp Inc.
+    <a href="../privacy/">Privacy Policy</a> · © 2026 FragDex
   </footer>
 </main>
 
@@ -180,7 +182,7 @@
     });
 
     openAppButton(list.slug);
-    el('report').href = 'mailto:fragdex@wrenchsup.com?subject=' +
+    el('report').href = 'mailto:support@fragdexgame.com?subject=' +
       encodeURIComponent('Report shared list ' + list.slug) +
       '&body=' + encodeURIComponent('Tell us what is wrong with this list:\n\n');
     show(el('content'), true);
