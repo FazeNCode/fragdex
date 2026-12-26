@@ -26,7 +26,6 @@
 
 .players { --u: calc(100cqw / 600) !important; }
 .players button { position: absolute; left: calc(18 * var(--u)); top: calc((253 + 76.4 * var(--row)) * var(--u)); width: calc(550 * var(--u)); height: calc(74 * var(--u)); padding: 0; border: 0; border-radius: calc(8 * var(--u)); background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.players button:hover { background: rgba(181, 131, 15, 0.13); }
 .players button:active { background: rgba(181, 131, 15, 0.24); }
 .players button:focus-visible, .profile button:focus-visible { outline: 2px solid #1a3da6; outline-offset: -1px; }
 
@@ -177,8 +176,7 @@
 
 /* The Dex grid, and the page that comes up over it */
 .dexgrid button { position: absolute; left: calc((26 + 220.5 * var(--col)) * var(--u)); top: calc((317 + 218.7 * var(--row)) * var(--u)); width: calc(209 * var(--u)); height: calc(206 * var(--u)); padding: 0; border: 0; border-radius: calc(12 * var(--u)); background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.dexgrid button:hover { background: rgba(212, 154, 32, 0.16); }
-.dexgrid button:active { background: rgba(212, 154, 32, 0.28); }
+.dexgrid button:active { filter: brightness(0.95); }
 .over { position: absolute; inset: 0; visibility: hidden; transition: visibility 0s 0.34s; }
 .over.open { visibility: visible; transition: none; }
 .over::before { content: ""; position: absolute; inset: 0; background: rgba(18, 22, 40, 0.62); opacity: 0; transition: opacity 0.3s; }
@@ -210,7 +208,6 @@
 .log .list { position: absolute; left: calc(20 * var(--u)); top: calc(184 * var(--u)); width: calc(200 * var(--u)); height: calc(980 * var(--u)); display: flex; flex-direction: column; margin: 0; padding: calc(6 * var(--u)) 0 0; list-style: none; box-sizing: border-box; overflow: hidden; }
 .log .list li { flex: none; margin-bottom: calc(2.4 * var(--u)); }
 .log .list button { position: relative; display: flex; align-items: center; gap: calc(11 * var(--u)); width: calc(188 * var(--u)); min-height: calc(61 * var(--u)); margin-left: calc(7 * var(--u)); padding: calc(7 * var(--u)) calc(5 * var(--u)) calc(7 * var(--u)) calc(14 * var(--u)); box-sizing: border-box; border: calc(2 * var(--u)) solid transparent; border-radius: calc(11 * var(--u)); text-align: left; }
-.log .list button:hover { background: rgba(255, 249, 232, 0.6); }
 .log .list button[aria-current=true] { border-color: #c9a04a; background: #fbf3dc; }
 .log .list button[aria-current=true]::before { content: ""; position: absolute; left: calc(-2 * var(--u)); top: calc(11 * var(--u)); bottom: calc(11 * var(--u)); width: calc(5.5 * var(--u)); border-radius: 0 calc(4 * var(--u)) calc(4 * var(--u)) 0; background: #1e3a6b; }
 .log .dot { flex: none; width: calc(19 * var(--u)); height: calc(19 * var(--u)); box-sizing: border-box; border: calc(2 * var(--u)) solid #c9a04a; border-radius: 50%; background: #f4e6c4 radial-gradient(#1e3a6b calc(3.6 * var(--u)), transparent calc(4 * var(--u))); }
@@ -250,6 +247,33 @@
 .log .deed button { background: #002c7b; color: #f6e7c1; padding: 0 calc(24 * var(--u)); }
 .log .deed button:hover { background: #0b3f9c; }
 .log .deed .done { color: #2f6b3a; border-color: #3f7a45; }
+
+/* The gleam: light crosses one thing at a time to show it can be used (motion.js), and
+   whatever the pointer is on. */
+:where(.gleam) { position: relative; }
+.dexgrid button { background: url(/img/app-dex.webp) calc(-1 * (26 + 220.5 * var(--col)) * var(--u)) calc(-1 * (317 + 218.7 * var(--row)) * var(--u)) / calc(720 * var(--u)) calc(1500 * var(--u)) no-repeat; transition: transform 0.7s cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 0.7s; }
+.dexgrid button.gleam { transform: scale(1.055); z-index: 2; box-shadow: 0 0 0 calc(2.5 * var(--u)) #d9a93f, 0 calc(16 * var(--u)) calc(30 * var(--u)) calc(-8 * var(--u)) rgba(74, 45, 8, 0.6); }
+/* The last row runs under the tab bar: it can light up but not lift. */
+.dexgrid button:nth-child(n+13) { height: calc(188 * var(--u)); transform: none; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.players button, .log .list button { transition: box-shadow 0.6s, background-color 0.6s; }
+.players button.gleam { background-color: rgba(233, 184, 72, 0.16); box-shadow: inset 0 0 0 calc(2 * var(--u)) rgba(201, 150, 40, 0.75); }
+.log .list button.gleam { background-color: #fbf3dc; box-shadow: 0 0 0 calc(2 * var(--u)) #d3a441; }
+.pick :is(canvas, i) { transition: scale 0.6s cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 0.6s; }
+.pick .gleam :is(canvas, i) { scale: 1.14; box-shadow: 0 0 0 calc(3 * var(--u)) #e3b548, 0 0 calc(22 * var(--u)) calc(5 * var(--u)) rgba(227, 181, 72, 0.65); }
+.gleam::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(108deg, transparent 38%, rgba(240, 196, 88, 0.35) 44%, rgba(255, 253, 242, 0.92) 50%, rgba(240, 196, 88, 0.35) 56%, transparent 62%) 130% 0 / 280% 100% no-repeat;
+  animation: gleam 1.15s cubic-bezier(0.4, 0, 0.3, 1) 0.1s both;
+}
+.pick .gleam::after { content: none; }
+@keyframes gleam { from { background-position: 130% 0; } to { background-position: -30% 0; } }
+@media (hover: hover) {
+  .dexgrid button:nth-child(-n+12):hover { transform: scale(1.055); z-index: 2; box-shadow: 0 0 0 calc(2.5 * var(--u)) #d9a93f, 0 calc(16 * var(--u)) calc(30 * var(--u)) calc(-8 * var(--u)) rgba(74, 45, 8, 0.6); transition-duration: 0.3s; }
+  .dexgrid button:nth-child(n+13):hover { box-shadow: 0 0 0 calc(2.5 * var(--u)) #d9a93f; }
+  .players button:hover { background-color: rgba(233, 184, 72, 0.16); box-shadow: inset 0 0 0 calc(2 * var(--u)) rgba(201, 150, 40, 0.75); transition-duration: 0.2s; }
+  .log .list button:hover { background-color: #fbf3dc; box-shadow: 0 0 0 calc(2 * var(--u)) #d3a441; transition-duration: 0.2s; }
+  .pick label:hover :is(canvas, i) { scale: 1.1; transition-duration: 0.2s; }
+}
 
 .try { color: var(--link); }
 .row .try { color: var(--link); margin-top: 6px; }

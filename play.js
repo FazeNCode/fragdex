@@ -120,6 +120,7 @@
           var face = el(kind === 'tile' ? 'canvas' : 'i', '', label);
           if (kind === 'tile') face.width = face.height = 160;
           input.addEventListener('change', function () { touch(); choose(slot, i); });
+          label.addEventListener('gleam', function () { if (!touched) choose(slot, i); });   /* motion.js, showing it can be changed */
           return { input: input, face: face };
         }) };
       }
@@ -161,6 +162,7 @@
       function touch() {
         if (touched) return;
         touched = true;
+        hint.hidden = false;
         hint.textContent = 'Outfits, wings and more hairstyles are in the app. ';
         var a = el('a', '', hint, 'Get it free'); a.href = '/#get';
       }
@@ -168,18 +170,6 @@
       return draw().then(function () {
         var box = screenIn(figure, 'Try it: change this collector');
         box.appendChild(screen);
-        hint.hidden = false;
-        /* Shows once that it can be changed, by running through a few hair colours. */
-        if (calm) return;
-        var stop = false;
-        ['pointerdown', 'focusin'].forEach(function (e) { box.addEventListener(e, function () { stop = true; }); });
-        new IntersectionObserver(function (seen, io) {
-          if (!seen[0].isIntersecting) return;
-          io.disconnect();
-          [2, 3, 7, 0].forEach(function (color, i) {
-            setTimeout(function () { if (!stop && !touched) choose('color', color); }, 900 + i * 750);
-          });
-        }, { threshold: 0.7 }).observe(figure);
       });
     }).catch(function () { /* the screenshot is still there */ });
   }
@@ -216,7 +206,6 @@
   function leaderboard(figure) {
     picture(BASE + 'page.webp' + V).then(function () {
       var box = screenIn(figure, 'Try it: a sample leaderboard'), list = el('div', 'players', box), page = null, following = {};
-      document.getElementById('try-rank').hidden = false;
 
       PLAYERS.forEach(function (p, i) {
         var b = el('button', '', list);
@@ -224,9 +213,12 @@
         b.style.setProperty('--row', i);
         b.setAttribute('aria-label', 'Rank ' + (i + 1) + ', ' + p[0] + ', level ' + p[1] + ', ' + p[2] + ' XP. Open profile');
         b.addEventListener('click', function () { open(p, i, b); });
+        /* By itself, until someone uses this phone (motion.js): opens, waits, closes. */
+        b.addEventListener('gleam', function () { if (!page) open(p, i, b, true); });
+        b.addEventListener('rest', function () { if (page) page.dispatchEvent(new Event('rest')); });
       });
 
-      function open(p, i, from) {
+      function open(p, i, from, alone) {
         if (page) page.remove();
         page = el('section', 'profile', box);
         page.setAttribute('aria-label', p[0] + '’s profile');
@@ -266,19 +258,21 @@
           el('i', '', li, '+' + f[2] + ' XP');
         });
 
-        function close() {
+        function close(e) {
+          if (!page) return;
           var gone = page; page = null;
           list.inert = false;
           gone.classList.remove('open');
-          from.focus({ preventScroll: true });
+          if (!e || e.type !== 'rest') from.focus({ preventScroll: true });
           setTimeout(function () { gone.remove(); }, calm ? 0 : 320);
         }
         back.addEventListener('click', close);
+        if (alone) page.addEventListener('rest', close);
         page.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
         page.getBoundingClientRect();              /* so the slide has a starting point */
         page.classList.add('open');
         list.inert = true;
-        back.focus({ preventScroll: true });
+        if (!alone) back.focus({ preventScroll: true });
       }
     }).catch(function () {});
   }
@@ -519,7 +513,6 @@
   function dex(figure) {
     fragrances().then(function (all) {
       var box = screenIn(figure, 'Try it: fifteen bottles from the Dex'), grid = el('div', 'dexgrid', box), over = null, from;
-      document.getElementById('try-dex').hidden = false;
       picture(BASE + 'sheet.webp' + V2); picture(BASE + 'notes.webp' + V2);
       GRID.forEach(function (id, i) {
         var b = button('', grid, null, function () { from = b; open(id); });
@@ -558,7 +551,6 @@
     ]).then(function (got) {
       var quests = got[0], status = 'available', cadence = 'all', chosen = null;
       var log = el('div', 'log', screenIn(figure, 'Try it: the quest log'));
-      document.getElementById('try-quests').hidden = false;
       function choices(cls, names, pick) {
         var row = el('div', cls, log);
         return names.map(function (n) { var b = button('', row, n.toUpperCase(), function () { pick(n); }); b.dataset.name = n; return b; });
@@ -567,7 +559,6 @@
       /* Daily, weekly and monthly quests start by themselves, so they are never "available". */
       var kinds = choices('cadence', ['all', 'daily', 'weekly', 'monthly'], function (n) { cadence = n; if (n !== 'all' && status === 'available') status = 'active'; fill(); });
       var list = el('ul', 'list', log), detail = el('div', 'detail', log);
-      detail.setAttribute('aria-live', 'polite');
 
       function fill(keep) {
         plates.forEach(function (b) { press(b, b.dataset.name === status); });
@@ -576,12 +567,15 @@
         chosen = keep && shown.indexOf(keep) >= 0 ? keep : shown[0];
         list.textContent = '';
         shown.forEach(function (q) {
-          var b = button('', el('li', '', list), null, function () {
+          var b = button('', el('li', '', list), null, turn);
+          function turn(e) {
+            detail.setAttribute('aria-live', e.type === 'click' ? 'polite' : 'off');
             chosen = q;
             [].forEach.call(list.querySelectorAll('button'), function (x) { x.removeAttribute('aria-current'); });
             b.setAttribute('aria-current', 'true');
             read();
-          });
+          }
+          b.addEventListener('gleam', turn);     /* by itself, until someone uses this phone (motion.js) */
           if (q === chosen) b.setAttribute('aria-current', 'true');
           el('i', q.s === 'completed' ? 'dot done' : 'dot', b, q.s === 'completed' ? '✓' : '');
           var t = el('span', '', b); el('b', '', t, q.t); el('small', '', t, q.k.toUpperCase() + ' · ' + q.c + '/' + q.n);

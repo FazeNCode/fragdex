@@ -28,8 +28,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Alegreya+SC:wght@400;700;900&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/base.css?v=20261224h">
-  <link rel="stylesheet" href="/home.css?v=20261224k">
-  <link rel="stylesheet" href="/play.css?v=20261224j">
+  <link rel="stylesheet" href="/home.css?v=20261225h">
+  <link rel="stylesheet" href="/play.css?v=20261225a">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -83,7 +83,6 @@
         <li><b>Wear</b> details: how long it lasts, how far it carries, and the season it suits.</li>
         <li><b>Ratings</b> and reviews from other collectors, plus similar scents to try next.</li>
       </ul>
-      <p class="try" id="try-dex" hidden>Try it: tap any bottle to open its page.</p>
     </div>
   </div>
 </section>
@@ -126,11 +125,39 @@
       <p class="body">Every new find earns XP. Finish quests for coins, dress your collector, and see where you land each week.</p>
     </div>
     <ul class="row">
-      <li><figure class="phone" data-live="quests"><img src="/img/app-quests.webp?v=20261224j" alt="The quest log with story, daily, weekly and monthly quests" width="600" height="1250" loading="lazy"></figure><h3>Quests</h3><p>Story chapters, plus daily, weekly and monthly goals.</p><p class="try" id="try-quests" hidden>Try it: tap any quest to read it.</p></li>
-      <li><figure class="phone" data-live="leaderboard"><img src="/img/app-rank.webp" alt="The weekly leaderboard of collectors by level and XP" width="600" height="1250" loading="lazy"></figure><h3>Leaderboard</h3><p>A fresh race every week against other collectors.</p><p class="try" id="try-rank" hidden>Try it: tap a player to see their profile.</p></li>
-      <li><figure class="phone" data-live="collector"><img src="/img/app-avatar.webp?v=20261224b" alt="The avatar editor with skin tones, eyes, hair and outfits" width="720" height="1500" loading="lazy"></figure><h3>Your collector</h3><p>Hair, outfits and accessories, unlocked with coins.</p><p class="try" id="try-collector" hidden>Try it: tap a hair color.</p></li>
+      <li><figure class="phone" data-live="quests"><img src="/img/app-quests.webp?v=20261224j" alt="The quest log with story, daily, weekly and monthly quests" width="600" height="1250" loading="lazy"></figure><h3>Quests</h3><p>Story chapters, plus daily, weekly and monthly goals.</p></li>
+      <li><figure class="phone" data-live="leaderboard"><img src="/img/app-rank.webp" alt="The weekly leaderboard of collectors by level and XP" width="600" height="1250" loading="lazy"></figure><h3>Leaderboard</h3><p>A fresh race every week against other collectors.</p></li>
+      <li><figure class="phone" data-live="collector"><img src="/img/app-avatar.webp?v=20261224b" alt="The avatar editor with skin tones, eyes, hair and outfits" width="720" height="1500" loading="lazy"></figure><h3>Your collector</h3><p>Hair, outfits and accessories, unlocked with coins.</p><p class="try" id="try-collector" hidden></p></li>
       <li><figure class="phone"><img src="/img/app-map.webp" alt="A world map with regions that open fragrance collections" width="600" height="1250" loading="lazy"></figure><h3>World map</h3><p>See where scents turn up, region by region.</p></li>
     </ul>
+  </div>
+</section>
+
+<section class="trades" id="trades">
+  <div class="wrap split">
+    <ul class="listings" aria-label="Example listings">
+      <li class="listing">
+        <div class="lot"><span class="glass"><img src="/img/shelf/creed-aventus.webp" alt="" width="224" height="400" fetchpriority="low"></span>
+        <div><em>Trade</em><small>Creed</small><b>Aventus</b><i>100 ml · Like new</i></div></div>
+        <p><b>@oudwanderer</b><span>Toronto, Canada</span></p>
+      </li>
+      <li class="listing">
+        <div class="lot"><span class="glass"><img src="/img/shelf/baccarat.webp" alt="" width="241" height="400" fetchpriority="low"></span>
+        <div><em>Sale</em><small>Maison Francis Kurkdjian</small><b>Baccarat Rouge 540</b><i>70 ml · Sealed</i><strong>195.00 <small>GBP</small></strong></div></div>
+        <p><b>@velvetiris</b><span>Leeds, United Kingdom</span></p>
+      </li>
+      <li class="listing">
+        <div class="lot"><span class="glass"><img src="/img/shelf/tobacco-vanille.webp" alt="" width="174" height="400" fetchpriority="low"></span>
+        <div><em>Trade</em><small>Tom Ford</small><b>Tobacco Vanille</b><i>50 ml · Used</i></div></div>
+        <p><b>@citrusmonk</b><span>Austin, United States</span></p>
+      </li>
+    </ul>
+    <div>
+      <p class="soon">Coming soon</p>
+      <h2>Trade a bottle. Sell&nbsp;a&nbsp;bottle.</h2>
+      <p class="body">Put up the bottles you’re done with, and see what other collectors are letting go in your country.</p>
+      <p class="aside">You’ll agree the deal with the other collector yourselves. FragDex won’t handle payments.</p>
+    </div>
   </div>
 </section>
 
@@ -174,19 +201,35 @@
   </div>
 </section>
 
+<section class="closing">
+  <div class="wrap">
+    <h2>Start with the bottle nearest you.</h2>
+    <p class="body">Free on iPhone and Android.</p>
+    <div class="stores">
+      <a class="store apple" href="https://apps.apple.com/app/id6803239280"><img src="/img/app-store-badge.svg" alt="Download on the App Store" width="150" height="50"></a>
+      <a class="store google" href="https://play.google.com/store/apps/details?id=com.fragdex.app"><img src="/img/google-play-badge.png" alt="Get it on Google Play" width="646" height="250"></a>
+    </div>
+    <!-- They stand on the footer's edge. -->
+    <ul class="lineup">
+      <li><span aria-hidden="true">Dior J’adore</span><img src="/img/shelf/jadore.webp" alt="Dior J’adore" width="143" height="400" style="--h:226" loading="lazy"></li>
+      <li><span aria-hidden="true">Baccarat Rouge 540</span><img src="/img/shelf/baccarat.webp" alt="Baccarat Rouge 540" width="241" height="400" style="--h:158" loading="lazy"></li>
+      <li><span aria-hidden="true">Tobacco Vanille</span><img src="/img/shelf/tobacco-vanille.webp" alt="Tobacco Vanille" width="174" height="400" style="--h:186" loading="lazy"></li>
+      <li><span aria-hidden="true">Coco Mademoiselle</span><img src="/img/shelf/coco.webp" alt="Coco Mademoiselle" width="234" height="400" style="--h:178" loading="lazy"></li>
+      <li><span aria-hidden="true">Creed Aventus</span><img src="/img/shelf/creed-aventus.webp" alt="Creed Aventus" width="224" height="400" style="--h:204" loading="lazy"></li>
+      <li><span aria-hidden="true">Black Opium</span><img src="/img/shelf/black-opium.webp" alt="Black Opium" width="272" height="400" style="--h:172" loading="lazy"></li>
+      <li><span aria-hidden="true">Dior Sauvage</span><img src="/img/shelf/sauvage.webp" alt="Dior Sauvage" width="173" height="400" style="--h:212" loading="lazy"></li>
+      <li><span aria-hidden="true">Khamrah</span><img src="/img/shelf/khamrah.webp" alt="Khamrah" width="308" height="400" style="--h:156" loading="lazy"></li>
+      <li><span aria-hidden="true">Mugler Alien</span><img src="/img/shelf/alien.webp" alt="Mugler Alien" width="189" height="400" style="--h:190" loading="lazy"></li>
+    </ul>
+  </div>
+</section>
+
 </main>
 
 <footer class="foot">
   <div class="foot-in">
     <div class="foot-brand">
       <a href="/" aria-label="FragDex home"><img src="/img/logo-fd.webp" alt="" width="176" height="176"></a>
-      <div>
-        <p class="foot-line">Start with the bottle nearest you.</p>
-        <div class="stores">
-          <a class="store apple" href="https://apps.apple.com/app/id6803239280"><img src="/img/app-store-badge.svg" alt="Download on the App Store" width="150" height="50"></a>
-          <a class="store google" href="https://play.google.com/store/apps/details?id=com.fragdex.app"><img src="/img/google-play-badge.png" alt="Get it on Google Play" width="646" height="250"></a>
-        </div>
-      </div>
     </div>
     <nav aria-label="Help">
       <h2>Help</h2>
@@ -216,7 +259,8 @@
   <p class="foot-end">© 2026 FragDex</p>
 </footer>
 
-<script src="/play.js?v=20261224j" defer></script>
+<script src="/play.js?v=20261225b" defer></script>
+<script src="/motion.js?v=20261225f" defer></script>
 
 <script>
 /* The hero notes drift a little slower or faster than the page as it scrolls. */
