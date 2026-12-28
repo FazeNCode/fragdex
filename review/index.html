@@ -125,6 +125,8 @@
     buttons.forEach(function (b) { b.disabled = true; });
     send(action)
       .then(function (report) {
+        // The highlight follows the last button pressed, not the one in the email.
+        buttons.forEach(function (b) { b.classList.toggle('picked', b === el(action)); });
         var asked = report.reason === 'review_request';
         show(report, action === 'remove'
           ? (asked ? 'Done. The post stays rejected.' : 'Done. The post is removed.')
