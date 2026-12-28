@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Review a report · FragDex</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    main { max-width: 440px; }
+    img { display: block; width: 100%; border-radius: 10px; }
+    button { display: block; width: 100%; margin: 10px 0; padding: 14px; border: 0; border-radius: 10px;
+      color: #fff; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; opacity: .55; }
+    button.picked, button:hover { opacity: 1; }
+    button:disabled { cursor: default; }
+    #remove { background: #9b2c1f; }
+    #keep { background: #1d2f57; box-shadow: inset 0 0 0 1px rgba(217, 169, 63, 0.6); }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <span class="brand">FRAGDEX</span>
+    <h1>Photo report</h1>
+  </header>
+  <p id="state" role="status">Loading…</p>
+  <div id="post" class="card" hidden>
+    <img id="photo" alt="The reported photo">
+    <p><b id="who"></b> <span id="bottle"></span></p>
+    <p id="caption"></p>
+    <button id="remove">Remove the post</button>
+    <button id="keep">Keep it, nothing wrong</button>
+  </div>
+</main>
+<script>
+(function () {
+  var API = 'https://vyqpjgcgypcmordlymgf.supabase.co/functions/v1/report-alert';
+  /* The token stays after the #, which no server is sent. */
+  var params = new URLSearchParams(location.hash.slice(1));
+  var token = params.get('t') || '';
+  var el = function (id) { return document.getElementById(id); };
+  var say = function (text) { el('state').textContent = text; };
+  var WORDS = {
+    visible: 'This post is showing to everyone.',
+    hidden: 'This post is hidden until you decide.',
+    removed: 'This post is removed.',
+    pending: 'This post is waiting for its photo check.',
+    rejected: 'The photo check already refused this post.'
+  };
+
+  function send(action) {
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: action, token: token }) })
+      .then(function (res) {
+        if (res.status === 404) throw new Error('This link no longer works. The post may have been deleted.');
+        if (!res.ok) throw new Error('Something went wrong. Try again in a moment.');
+        return res.json();
+      });
+  }
+
+  function show(report, done) {
+    say(done || (WORDS[report.status] + ' Open reports: ' + report.openReports + '.'));
+    el('who').textContent = report.username ? '@' + report.username : 'A collector';
+    el('bottle').textContent = [report.brand, report.fragrance].filter(Boolean).join(' ');
+    el('caption').textContent = report.caption || '';
+    if (report.photoUrl) el('photo').src = report.photoUrl;
+    el('photo').hidden = !report.photoUrl;
+    el('post').hidden = false;
+  }
+
+  function decide(action) {
+    var buttons = [el('remove'), el('keep')];
+    buttons.forEach(function (b) { b.disabled = true; });
+    send(action)
+      .then(function (report) {
+        show(report, action === 'remove' ? 'Done. The post is removed.' : 'Done. The report is closed and the post stays.');
+      })
+      .catch(function (error) { say(error.message); })
+      .then(function () { buttons.forEach(function (b) { b.disabled = false; }); });
+  }
+
+  el('remove').addEventListener('click', function () { decide('remove'); });
+  el('keep').addEventListener('click', function () { decide('keep'); });
+  var picked = el(params.get('v') === 'keep' ? 'keep' : params.get('v') === 'remove' ? 'remove' : 'none');
+  if (picked) picked.classList.add('picked');
+
+  send('view').then(function (report) { show(report); }).catch(function (error) { say(error.message); });
+})();
+</script>
+</body>
+</html>
