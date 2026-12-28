@@ -10,9 +10,13 @@
   <style>
     main { max-width: 440px; }
     img { display: block; width: 100%; border-radius: 10px; }
+    .frame { position: relative; overflow: hidden; border-radius: 10px; }
+    img.veiled { filter: blur(28px); }
+    #unveil { position: absolute; left: 20%; right: 20%; top: 40%; width: 60%; background: #111a33; opacity: 1; }
     button { display: block; width: 100%; margin: 10px 0; padding: 14px; border: 0; border-radius: 10px;
       color: #fff; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; opacity: .55; }
     button.picked, button:hover { opacity: 1; }
+    [hidden] { display: none !important; }
     button:disabled { cursor: default; }
     #remove { background: #9b2c1f; }
     #keep { background: #1d2f57; box-shadow: inset 0 0 0 1px rgba(217, 169, 63, 0.6); }
@@ -26,7 +30,10 @@
   </header>
   <p id="state" role="status">Loading…</p>
   <div id="post" class="card" hidden>
-    <img id="photo" alt="The reported photo">
+    <div class="frame">
+      <img id="photo" alt="The photo">
+      <button id="unveil" hidden>Show the photo</button>
+    </div>
     <p><b id="who"></b> <span id="bottle"></span></p>
     <p id="caption"></p>
     <button id="remove">Remove the post</button>
@@ -49,6 +56,13 @@
     rejected: 'The photo check already refused this post.'
   };
 
+  var shownOnce = false;
+  el('unveil').addEventListener('click', function () {
+    shownOnce = true;
+    el('photo').classList.remove('veiled');
+    el('unveil').hidden = true;
+  });
+
   function send(action) {
     return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: action, token: token }) })
@@ -65,6 +79,18 @@
     el('bottle').textContent = [report.brand, report.fragrance].filter(Boolean).join(' ');
     el('caption').textContent = report.caption || '';
     if (report.photoUrl) el('photo').src = report.photoUrl;
+    var asked = report.reason === 'review_request';
+    if (asked) {
+      document.querySelector('h1').textContent = 'Review request';
+      el('remove').textContent = 'Keep it rejected';
+      el('keep').textContent = 'Approve it';
+      if (!done) say(report.status === 'visible' ? 'You approved this. It is showing to everyone.'
+        : report.note === 'team_rejected' ? 'You kept this rejected.'
+        : 'The photo check refused this' + (report.flag ? ' (' + report.flag + ')' : '') + '. The author asks you to look.');
+    }
+    var veil = asked && /sexual/.test(report.flag || '') && !shownOnce;
+    el('photo').classList.toggle('veiled', veil);
+    el('unveil').hidden = !veil;
     el('photo').hidden = !report.photoUrl;
     el('post').hidden = false;
   }
@@ -74,7 +100,10 @@
     buttons.forEach(function (b) { b.disabled = true; });
     send(action)
       .then(function (report) {
-        show(report, action === 'remove' ? 'Done. The post is removed.' : 'Done. The report is closed and the post stays.');
+        var asked = report.reason === 'review_request';
+        show(report, action === 'remove'
+          ? (asked ? 'Done. The post stays rejected.' : 'Done. The post is removed.')
+          : (asked ? 'Done. The post is approved and showing.' : 'Done. The report is closed and the post stays.'));
       })
       .catch(function (error) { say(error.message); })
       .then(function () { buttons.forEach(function (b) { b.disabled = false; }); });
