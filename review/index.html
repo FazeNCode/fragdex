@@ -36,6 +36,11 @@
     <button id="unlock" type="submit">Unlock</button>
   </form>
   <div id="post" class="card" hidden>
+    <div id="said" hidden>
+      <p><b id="commenter"></b></p>
+      <p id="comment"></p>
+      <p><small>Written under this post:</small></p>
+    </div>
     <div class="frame">
       <img id="photo" alt="The photo">
       <button id="unveil" hidden>Show the photo</button>
@@ -62,6 +67,12 @@
     rejected: 'The photo check already refused this post.'
   };
 
+  var COMMENT_WORDS = {
+    visible: 'This comment is showing.',
+    hidden: 'This comment is hidden until you decide.',
+    removed: 'This comment is removed.'
+  };
+
   var shownOnce = false;
   /* Kept on this device once it has worked. */
   var KEY = 'fragdex.review.passcode';
@@ -80,7 +91,7 @@
     return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: action, token: token, passcode: passcode }) })
       .then(function (res) {
-        if (res.status === 404) throw new Error('This link no longer works. The post may have been deleted.');
+        if (res.status === 404) throw new Error('This link no longer works. It may have been deleted.');
         if (res.status === 401) {
           var wrong = passcode ? 'That passcode is not right.' : 'Enter your passcode.';
           passcode = '';
@@ -99,7 +110,16 @@
   }
 
   function show(report, done) {
-    say(done || (WORDS[report.status] + ' Open reports: ' + report.openReports + '.'));
+    /* A comment report: the buttons act on the comment, not the post under it. */
+    var about = report.comment != null;
+    say(done || ((about ? COMMENT_WORDS[report.commentStatus] : WORDS[report.status]) + ' Open reports: ' + report.openReports + '.'));
+    el('said').hidden = !about;
+    if (about) {
+      document.querySelector('h1').textContent = 'Comment report';
+      el('commenter').textContent = report.commenter ? '@' + report.commenter : 'A collector';
+      el('comment').textContent = report.comment;
+      el('remove').textContent = 'Remove the comment';
+    }
     el('who').textContent = report.username ? '@' + report.username : 'A collector';
     el('bottle').textContent = [report.brand, report.fragrance].filter(Boolean).join(' ');
     el('caption').textContent = report.caption || '';
@@ -128,9 +148,10 @@
         // The highlight follows the last button pressed, not the one in the email.
         buttons.forEach(function (b) { b.classList.toggle('picked', b === el(action)); });
         var asked = report.reason === 'review_request';
+        var what = report.comment != null ? 'comment' : 'post';
         show(report, action === 'remove'
-          ? (asked ? 'Done. The post stays rejected.' : 'Done. The post is removed.')
-          : (asked ? 'Done. The post is approved and showing.' : 'Done. The report is closed and the post stays.'));
+          ? (asked ? 'Done. The post stays rejected.' : 'Done. The ' + what + ' is removed.')
+          : (asked ? 'Done. The post is approved and showing.' : 'Done. The report is closed and the ' + what + ' stays.'));
       })
       .catch(function (error) { say(error.message); })
       .then(function () { buttons.forEach(function (b) { b.disabled = false; }); });
