@@ -86,8 +86,6 @@ main { flex: 1 0 auto; width: 100%; }
 .nav-links { display: flex; align-items: center; gap: 30px; font-size: 15px; font-weight: 500; }
 .nav-links a { color: var(--ink-soft); text-decoration: none; white-space: nowrap; }
 .nav-links a:hover { color: var(--ink); }
-.nav-links .cta { color: var(--btn-ink); background: var(--btn); padding: 10px 19px; border-radius: 999px; transition: background 0.2s; }
-.nav-links .cta:hover { color: var(--btn-hover-ink); background: var(--btn-hover); }
 
 /* Night mode switch */
 .theme {
@@ -111,6 +109,10 @@ html:not([data-theme]) .theme { display: none; }
 .store.apple img { height: 52px; }
 /* Google's badge carries clear space inside the image, so it is sized up to match. */
 .store.google img { height: 78px; margin: -13px -9px; }
+/* In the navigation they sit beside the night mode switch, on every size of screen. */
+.nav .stores { flex: none; flex-wrap: nowrap; gap: 10px; }
+.nav .store.apple img { height: 40px; }
+.nav .store.google img { height: 60px; margin: -10px -7px; }
 
 /* Footer: navy in both modes, carrying the emblem, the store badges and the links */
 .foot { background: var(--navy); color: #fff; font-size: 15px; border-top: 1px solid var(--nav-line); }
@@ -119,6 +121,7 @@ html:not([data-theme]) .theme { display: none; }
   display: grid; grid-template-columns: 1fr auto auto auto; gap: 40px clamp(32px, 4.6vw, 64px);
 }
 .foot-brand { display: flex; align-items: flex-start; gap: 24px; }
+.foot-brand > .stores { min-height: 88px; }
 .foot-brand > a { flex: none; }
 .foot-brand > a img { display: block; width: auto; height: 88px; }
 .foot .foot-line { font: 400 27px/1.15 var(--display); font-variation-settings: "opsz" 28; letter-spacing: -0.015em; color: #fff; margin: 4px 0 18px; }
@@ -137,22 +140,33 @@ html:not([data-theme]) .theme { display: none; }
   .foot-in { grid-template-columns: repeat(3, auto); justify-content: space-between; }
   .foot-brand { grid-column: 1 / -1; }
 }
-@media (max-width: 800px) { .nav-links a:not(.cta) { display: none; } }
+@media (max-width: 800px) { .nav-links a:not(.store) { display: none; } }
 @media (max-width: 640px) {
   .nav-links { gap: 14px; }
   .foot-in { gap: 34px 16px; padding-top: 44px; }
   .foot, .foot h2 { font-size: 14px; }
   .foot-brand { gap: 18px; }
   .foot-brand > a img { height: 68px; }
+  .foot-brand > .stores { min-height: 68px; }
   .foot .foot-line { font-size: 24px; }
+}
+/* Room for both badges on a phone: the emblem stands alone. */
+@media (max-width: 580px) {
+  .logo:has(+ .nav-links) span { position: absolute; clip-path: inset(50%); }
+  .nav-in { gap: 12px; }
+  .nav-links { gap: 12px; }
+}
+@media (max-width: 440px) {
+  .nav .stores { gap: 8px; }
+  .nav .store.apple img { height: 32px; }
+  .nav .store.google img { height: 48px; margin: -8px -5.5px; }
 }
 @media (max-width: 400px) {
   .nav-in { gap: 12px; }
   .nav-links { gap: 10px; }
   .logo { gap: 8px; font-size: 20px; }
   .logo img { width: 36px; height: 36px; }
-  .nav-links .cta { padding: 9px 15px; font-size: 14px; }
   .foot .store.apple img { height: 36px; } .foot .store.google img { height: 54px; margin: -9px -6px; }
 }
-@media (max-width: 350px) { .logo span { position: absolute; clip-path: inset(50%); } }
+@media (max-width: 370px) { .nav-in, .nav-links { gap: 8px; } .nav .store.apple img { height: 27px; } .nav .store.google img { height: 40.5px; margin: -6.75px -4.5px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
